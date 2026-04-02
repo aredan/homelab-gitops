@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cilium
+  namespace: argocd
+spec:
+  preserveResourcesOnDeletion: true
+  generators:
+    - list:
+        elements:
+          - cluster: in-cluster
+            url: https://kubernetes.default.svc
+  template:
+    metadata:
+      name: cilium
+    spec:
+      destination:
+        namespace: kube-system
+        server: "{{url}}"
+      project: default
+      sources:
+        - repoURL: https://github.com/aredan/homelab-gitops.git
+          targetRevision: main
+          ref: valuesRepo
+        - repoURL: https://helm.cilium.io/
+          targetRevision: "1.17.3"
+          chart: cilium
+          helm:
+            valueFiles:
+              - $valuesRepo/base/cilium/values.yaml
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

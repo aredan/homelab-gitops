@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cnpg-operator
+  namespace: argocd
+spec:
+  preserveResourcesOnDeletion: true
+  generators:
+    - list:
+        elements:
+          - cluster: in-cluster
+            url: https://kubernetes.default.svc
+  template:
+    metadata:
+      name: cnpg-operator
+    spec:
+      destination:
+        namespace: cnpg-system
+        server: "{{url}}"
+      project: default
+      sources:
+        - repoURL: https://github.com/aredan/homelab-gitops.git
+          targetRevision: main
+          ref: valuesRepo
+        - repoURL: https://cloudnative-pg.github.io/charts
+          targetRevision: "0.23.0"
+          chart: cloudnative-pg
+          helm:
+            valueFiles:
+              - $valuesRepo/base/cnpg-operator/values.yaml
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

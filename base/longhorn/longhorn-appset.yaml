@@ -4,6 +4,7 @@ metadata:
   name: longhorn
   namespace: argocd
 spec:
+  preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:
@@ -16,7 +17,7 @@ spec:
       destination:
         namespace: longhorn-system
         server: "{{url}}"
-      project: argo-config
+      project: default
       sources:
         - repoURL: https://github.com/aredan/homelab-gitops.git
           targetRevision: main
@@ -28,6 +29,15 @@ spec:
             valueFiles:
               - $valuesRepo/base/longhorn/values.yaml
       syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
         managedNamespaceMetadata:
           labels:
             pod-security.kubernetes.io/enforce: privileged
@@ -35,3 +45,4 @@ spec:
             pod-security.kubernetes.io/warn: privileged
         syncOptions:
           - CreateNamespace=true
+          - ServerSideApply=true

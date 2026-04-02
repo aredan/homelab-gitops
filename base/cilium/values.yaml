@@ -1,0 +1,12 @@
+kubeProxyReplacement: true
+
+gatewayAPI:
+  enabled: true
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+
+operator:
+  replicas: 1

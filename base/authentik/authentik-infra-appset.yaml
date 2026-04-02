@@ -4,6 +4,7 @@ metadata:
   name: authentik-infra
   namespace: argocd
 spec:
+  preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:
@@ -16,17 +17,21 @@ spec:
       destination:
         namespace: authentik
         server: "{{url}}"
-      project: argo-config
+      project: default
       sources:
         - repoURL: https://github.com/aredan/homelab-gitops.git
           targetRevision: main
-          path: environments/{{env}}/authentik/secrets
-        - repoURL: https://github.com/aredan/homelab-gitops.git
-          targetRevision: main
-          path: environments/{{env}}/authentik/database
-        - repoURL: https://github.com/aredan/homelab-gitops.git
-          targetRevision: main
-          path: environments/{{env}}/authentik/ingress
+          path: environments/{{env}}/authentik/infra
       syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
         syncOptions:
           - CreateNamespace=true
+          - ServerSideApply=true

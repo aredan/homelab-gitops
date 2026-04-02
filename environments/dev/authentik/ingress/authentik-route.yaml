@@ -1,16 +1,16 @@
 kind: HTTPRoute
-apiVersion: gateway.networking.k8s.io/v1beta1
+apiVersion: gateway.networking.k8s.io/v1
 metadata:
   name: authentik
   namespace: authentik
 spec:
   parentRefs:
     - kind: Gateway
-      name: traefik-gateway
-      namespace: traefik
-      sectionName: websecure
+      name: cilium-gateway
+      namespace: kube-system
+      sectionName: http
   hostnames:
-    - authentik.dev.thebestpractice.tech
+    - authentik.dev.example.com
   rules:
     - matches:
         - path:

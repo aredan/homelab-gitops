@@ -4,6 +4,7 @@ metadata:
   name: authentik
   namespace: argocd
 spec:
+  preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:
@@ -16,7 +17,7 @@ spec:
       destination:
         namespace: authentik
         server: "{{url}}"
-      project: argo-config
+      project: default
       sources:
         - repoURL: https://github.com/aredan/homelab-gitops.git
           targetRevision: main
@@ -29,5 +30,15 @@ spec:
               - $valuesRepo/base/authentik/values.yaml
               - $valuesRepo/environments/{{env}}/authentik/custom-values/custom-values.yaml
       syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
         syncOptions:
           - CreateNamespace=true
+          - ServerSideApply=true

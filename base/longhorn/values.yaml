@@ -1,0 +1,21 @@
+defaultSettings:
+  defaultDataPath: /var/mnt/longhorn
+  defaultReplicaCount: 2
+  defaultDataLocality: best-effort
+  storageMinimalAvailablePercentage: 15
+  backupstorePollInterval: 300
+  createDefaultDiskLabeledNodes: true
+
+preUpgradeChecker:
+  jobEnabled: false
+
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 2
+  reclaimPolicy: Retain
+
+longhornUI:
+  replicas: 1
+
+ingress:
+  enabled: false                            # We use Gateway API HTTPRoute instead

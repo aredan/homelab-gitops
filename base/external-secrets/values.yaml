@@ -1,0 +1,11 @@
+installCRDs: true
+
+webhook:
+  create: true
+  replicas: 1
+
+certController:
+  create: true
+  replicas: 1
+
+replicaCount: 1

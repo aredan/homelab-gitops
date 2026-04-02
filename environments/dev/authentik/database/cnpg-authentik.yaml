@@ -1,0 +1,17 @@
+type: postgresql
+mode: standalone
+
+version:
+  postgresql: "16"
+
+cluster:
+  instances: 3
+  storage:
+    size: 2Gi
+    storageClass: "longhorn-cnpg"
+  superuserSecret: authentik-db-superuser
+  initdb:
+    database: authentik
+    owner: authentik
+    secret:
+      name: authentik-db-user

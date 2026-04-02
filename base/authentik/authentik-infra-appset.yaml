@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: authentik-infra
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            url: https://kubernetes.default.svc
+  template:
+    metadata:
+      name: authentik-infra-{{env}}
+    spec:
+      destination:
+        namespace: authentik
+        server: "{{url}}"
+      project: argo-config
+      sources:
+        - repoURL: https://github.com/aredan/homelab-gitops.git
+          targetRevision: main
+          path: environments/{{env}}/authentik/secrets
+        - repoURL: https://github.com/aredan/homelab-gitops.git
+          targetRevision: main
+          path: environments/{{env}}/authentik/database
+        - repoURL: https://github.com/aredan/homelab-gitops.git
+          targetRevision: main
+          path: environments/{{env}}/authentik/ingress
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,22 @@
+kind: HTTPRoute
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: authentik
+  namespace: authentik
+spec:
+  parentRefs:
+    - kind: Gateway
+      name: cilium-gateway
+      namespace: kube-system
+      sectionName: http
+  hostnames:
+    - authentik.prod.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: authentik-server
+          kind: Service
+          port: 80

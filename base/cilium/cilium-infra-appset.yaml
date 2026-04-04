@@ -1,18 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: gateway-infra
+  name: cilium-infra
   namespace: argocd
 spec:
   preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:
-          - env: dev
+          - cluster: in-cluster
             url: https://kubernetes.default.svc
   template:
     metadata:
-      name: gateway-infra-{{env}}
+      name: cilium-infra
     spec:
       destination:
         namespace: kube-system
@@ -21,7 +21,7 @@ spec:
       sources:
         - repoURL: https://github.com/aredan/homelab-gitops.git
           targetRevision: main
-          path: environments/{{env}}/gateway
+          path: base/cilium/infra
       syncPolicy:
         automated:
           selfHeal: true
@@ -33,5 +33,4 @@ spec:
             factor: 2
             maxDuration: 3m
         syncOptions:
-          - CreateNamespace=true
           - ServerSideApply=true

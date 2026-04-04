@@ -3,9 +3,9 @@ kind: Kustomization
 
 resources:
   - ../base/cilium/cilium-appset.yaml
+  - ../base/cilium/cilium-infra-appset.yaml
   - ../base/cnpg-operator/cnpg-operator-appset.yaml
   - ../base/cnpg-operator/cnpg-infra-appset.yaml
-  - ../base/gateway/gateway-appset.yaml
   - ../base/longhorn/longhorn-appset.yaml
   - ../base/external-secrets/external-secrets-appset.yaml
   - ../base/authentik/authentik-appset.yaml

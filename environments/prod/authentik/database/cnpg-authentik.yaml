@@ -1,0 +1,42 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cnpg-authentik
+  namespace: authentik
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16
+
+  postgresql:
+    parameters:
+      shared_buffers: 256MB
+      max_connections: "200"
+
+  bootstrap:
+    initdb:
+      database: authentik
+      owner: authentik
+      secret:
+        name: authentik-db-user
+
+  superuserSecret:
+    name: authentik-db-superuser
+
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://cnpg-backups/authentik
+      # endpointURL: https://<your-s3-endpoint>
+      s3Credentials:
+        accessKeyId:
+          name: authentik-db-backup-s3
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: authentik-db-backup-s3
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+    retentionPolicy: "30d"
+
+  storage:
+    size: 2Gi
+    storageClass: longhorn-cnpg
